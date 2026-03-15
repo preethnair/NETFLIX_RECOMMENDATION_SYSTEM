@@ -38,7 +38,7 @@ ________________________________________________________________________________
 Total Movies	    4499
 Total Customers   470,758
 Total Ratings	    24M+
-Due to the very large dataset, only 100,000 rows are used during training to reduce runtime.
+To reduce training time, the model is trained on 1,000,000 user–movie interactions.
 
 ______________________________________________________________________________________________________________
 
@@ -51,7 +51,10 @@ Several preprocessing steps were performed:
 Movie rows with Rating = NaN : These rows were removed after extracting the movie IDs.
 
 3️⃣ Convert Data Types
-Cust_ID data type converted to int to ensure proper processing.
+Dataset memory usage was reduced by ~65% by converting columns to efficient data types:
+Cust_ID → int32
+Movie_ID → int16
+Rating → int8
 
 ______________________________________________________________________________________________________________
 
@@ -77,13 +80,23 @@ data = Dataset.load_from_df(nef_data[['Cust_ID','Movie_ID','Rating']], reader)
 
 ______________________________________________________________________________________________________________
 
-🔁 Cross Validation : 
+🔁 Hyperparameter Tuning : 
 
-To evaluate model performance we used 3-Fold Cross Validation.
-cross_validate(model, data, measures=['RMSE'], cv=3)
+The SVD model parameters were optimized using GridSearchCV.
 
-Evaluation Metric Used -> RMSE (Root Mean Square Error)
-Lower RMSE indicates better prediction accuracy.
+Parameters tuned:
+- n_factors
+- n_epochs
+- lr_all
+- reg_all
+
+This helps improve model accuracy by finding the best parameter combination.
+
+______________________________________________________________________________________________________________  
+
+Model Persistence : 
+pickle.dump(model)
+Model Saving Section -> The trained model is saved using pickle so that the system can load the trained model instantly without retraining.
 
 ______________________________________________________________________________________________________________
 
